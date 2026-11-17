@@ -45,7 +45,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CiCu_286.css",
+    "file": "assets/app-CMBiZk7E.css",
     "name": "app",
     "names": [
       "app.css"
@@ -81,7 +81,7 @@
     ]
   },
   "resources/js/pages/project-board.js": {
-    "file": "assets/project-board-E_FnZntg.js",
+    "file": "assets/project-board-CLnk0cBq.js",
     "name": "project-board",
     "src": "resources/js/pages/project-board.js",
     "isEntry": true,
