@@ -133,6 +133,10 @@ function rowsOf(task) {
                                     <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                     <span v-if="row.parent_id" class="text-slate-300 dark:text-slate-600">↳</span>
+                                    <span
+                                        class="inline-flex shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                                        #{{ row.id }}
+                                    </span>
                                     <button type="button" @click="$emit('editTask', row)"
                                         class="text-left font-medium text-slate-900 hover:text-primary dark:text-white transition"
                                         :class="[

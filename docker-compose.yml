@@ -6,36 +6,34 @@ name: icesum
 # dengan hostname "mysql" (DB_HOST dipaksa ke mysql di bawah).
 
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: icesum-app
-    restart: unless-stopped
-    ports:
-      - "${APP_PORT:-8080}:80"
-    env_file:
-      - .env
-    environment:
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-    volumes:
-      - storage_data:/var/www/html/storage
-    networks:
-      - icesum_net
-      - database_net
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/up"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 90s
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: icesum-app
+        restart: unless-stopped
+        ports:
+            - "${APP_PORT:-8080}:80"
+        env_file:
+            - .env
+        environment:
+            DB_CONNECTION: mysql
+            DB_HOST: db
+        volumes:
+            - lara-collab_app_storage:/var/www/html/storage
+        networks:
+            - payment-gateway-laravel_app_network
+        healthcheck:
+            test: [ "CMD", "curl", "-f", "http://localhost/up" ]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 90s
 
 networks:
-  icesum_net:
-    driver: bridge
-  database_net:
-    external: true
+    payment-gateway-laravel_app_network:
+        external: true
 
 volumes:
-  storage_data:
+    lara-collab_app_storage:
+        external: true
