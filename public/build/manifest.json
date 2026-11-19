@@ -31,8 +31,8 @@
     "file": "assets/rolldown-runtime-hePW80VL.js",
     "name": "rolldown-runtime"
   },
-  "_vue.esm-bundler-B02JUXNW.js": {
-    "file": "assets/vue.esm-bundler-B02JUXNW.js",
+  "_vue.esm-bundler-DypGEy4Z.js": {
+    "file": "assets/vue.esm-bundler-DypGEy4Z.js",
     "name": "vue.esm-bundler",
     "imports": [
       "_rolldown-runtime-hePW80VL.js"
@@ -45,7 +45,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CMBiZk7E.css",
+    "file": "assets/app-CHBBStgn.css",
     "name": "app",
     "names": [
       "app.css"
@@ -66,12 +66,12 @@
     ]
   },
   "resources/js/pages/documentation-workspace.js": {
-    "file": "assets/documentation-workspace-Ba4TSv3B.js",
+    "file": "assets/documentation-workspace-DIGeo4Wa.js",
     "name": "documentation-workspace",
     "src": "resources/js/pages/documentation-workspace.js",
     "isEntry": true,
     "imports": [
-      "_vue.esm-bundler-B02JUXNW.js"
+      "_vue.esm-bundler-DypGEy4Z.js"
     ],
     "dynamicImports": [
       "node_modules/pele/dist/pele.js"
@@ -81,12 +81,12 @@
     ]
   },
   "resources/js/pages/project-board.js": {
-    "file": "assets/project-board-CLnk0cBq.js",
+    "file": "assets/project-board-CaEW0wa6.js",
     "name": "project-board",
     "src": "resources/js/pages/project-board.js",
     "isEntry": true,
     "imports": [
-      "_vue.esm-bundler-B02JUXNW.js"
+      "_vue.esm-bundler-DypGEy4Z.js"
     ]
   }
 }

@@ -37,6 +37,7 @@ const comments = ref(page.value?.comments || []);
 const saveState = ref('idle');
 const busy = ref(false);
 const conflict = ref(false);
+const sidebarOpen = ref(true);
 
 const searchQuery = ref('');
 const searchResults = ref([]);
@@ -583,17 +584,40 @@ hydrating = false;
 
 <template>
     <div>
-        <div class="mb-4 flex items-center gap-2 text-sm">
-            <a :href="cfg.project.url" class="font-medium text-slate-500 hover:text-primary dark:text-slate-400">
-                &larr; {{ cfg.project.name }}
-            </a>
-            <span class="text-slate-300 dark:text-slate-600">/</span>
-            <span class="text-xs font-semibold uppercase tracking-wider text-primary">Dokumentasi</span>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex items-center gap-2">
+                <a :href="cfg.project.url" class="font-medium text-slate-500 hover:text-primary dark:text-slate-400">
+                    &larr; {{ cfg.project.name }}
+                </a>
+                <span class="text-slate-300 dark:text-slate-600">/</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-primary">Dokumentasi</span>
+            </div>
+
+            <button type="button"
+                class="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                :title="sidebarOpen ? 'Sembunyikan list dokumen' : 'Tampilkan list dokumen'"
+                @click="sidebarOpen = !sidebarOpen">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6h16M4 12h16M4 18h7" />
+                </svg>
+                <span>{{ sidebarOpen ? 'Sembunyikan List' : 'Tampilkan List Dokumen' }}</span>
+            </button>
         </div>
 
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-4">
-            <aside class="lg:col-span-1">
+        <div class="grid grid-cols-1 gap-4" :class="sidebarOpen ? 'lg:grid-cols-4' : ''">
+            <aside v-show="sidebarOpen" class="lg:col-span-1">
                 <div class="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                    <div class="mb-2 flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">List Dokumen</span>
+                        <button type="button" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+                            title="Sembunyikan list dokumen" @click="sidebarOpen = false">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                            </svg>
+                        </button>
+                    </div>
+
                     <div class="relative">
                         <input v-model="searchQuery" type="search" placeholder="Cari judul atau isi…"
                             class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -654,7 +678,7 @@ hydrating = false;
                 </div>
             </aside>
 
-            <section class="space-y-4 lg:col-span-3">
+            <section class="space-y-4" :class="sidebarOpen ? 'lg:col-span-3' : 'w-full'">
                 <div v-if="!page"
                     class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                     Pilih halaman di samping atau buat halaman baru untuk mulai menulis dokumentasi.

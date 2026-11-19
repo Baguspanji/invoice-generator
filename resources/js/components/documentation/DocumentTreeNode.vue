@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { statusDotClass } from './utils';
 
 const props = defineProps({
@@ -23,7 +23,32 @@ const props = defineProps({
 
 defineEmits(['create-child', 'delete']);
 
+function containsActive(node, activeId) {
+    if (!activeId || !node?.children) {
+        return false;
+    }
+
+    return node.children.some(
+        (child) => Number(child.id) === Number(activeId) || containsActive(child, activeId)
+    );
+}
+
+const hasChildren = computed(() => Boolean(props.node.children && props.node.children.length));
 const isActive = computed(() => Number(props.activeId) === Number(props.node.id));
+const hasActiveChild = computed(() => containsActive(props.node, props.activeId));
+
+const isOpen = ref(true);
+
+watch(
+    hasActiveChild,
+    (val) => {
+        if (val) {
+            isOpen.value = true;
+        }
+    },
+    { immediate: true }
+);
+
 const href = computed(() => `${props.baseUrl}?page=${props.node.id}`);
 </script>
 
@@ -33,7 +58,18 @@ const href = computed(() => `${props.baseUrl}?page=${props.node.id}`);
             :class="isActive
                 ? 'bg-primary/10 font-semibold text-primary'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
-            :style="{ paddingLeft: `${depth * 12 + 8}px` }">
+            :style="{ paddingLeft: `${depth * 14 + 6}px` }">
+            <button v-if="hasChildren" type="button"
+                class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                :title="isOpen ? 'Ciutkan subhalaman' : 'Bentangkan subhalaman'"
+                @click.stop="isOpen = !isOpen">
+                <svg class="h-3.5 w-3.5 transform transition-transform duration-150"
+                    :class="{ 'rotate-90': isOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+            <span v-else class="w-5 shrink-0"></span>
+
             <a :href="href" class="min-w-0 flex-1 truncate" :title="node.title">{{ node.title }}</a>
 
             <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="statusDotClass(node.status?.value)"></span>
@@ -46,7 +82,7 @@ const href = computed(() => `${props.baseUrl}?page=${props.node.id}`);
                 @click="$emit('delete', node.id)">&times;</button>
         </div>
 
-        <ul v-if="node.children && node.children.length" class="space-y-1">
+        <ul v-if="hasChildren" v-show="isOpen" class="space-y-1">
             <DocumentTreeNode v-for="child in node.children" :key="child.id" :node="child" :active-id="activeId"
                 :depth="depth + 1" :base-url="baseUrl" @create-child="$emit('create-child', $event)"
                 @delete="$emit('delete', $event)" />
