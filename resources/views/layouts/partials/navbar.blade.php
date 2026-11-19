@@ -13,6 +13,7 @@
                         <x-nav-link :href="route('portal.invoices.index')" :active="request()->routeIs('portal.invoices.*')" label="Invoice Saya" />
                     @else
                         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" label="Dashboard" />
+                        <x-nav-link :href="route('notes.index')" :active="request()->routeIs('notes.*')" label="Catatan" />
                         <x-nav-link :href="route('projects.index')" :active="request()->routeIs('projects.*')" label="Proyek" />
                         <x-nav-link :href="route('invoices.index')" :active="request()->routeIs('invoices.*')" label="Invoice" />
                         <x-nav-link :href="route('customers.index')" :active="request()->routeIs('customers.*')" label="Pelanggan" />

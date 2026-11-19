@@ -14,6 +14,7 @@ use App\Http\Controllers\Documentation\TaskLinkController as DocumentationTaskLi
 use App\Http\Controllers\Documentation\VersionController as DocumentationVersionController;
 use App\Http\Controllers\Documentation\WorkspaceController as DocumentationWorkspaceController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\NoteController;
 use App\Http\Controllers\Portal\DashboardController as PortalDashboardController;
 use App\Http\Controllers\Portal\InvoiceController as PortalInvoiceController;
 use App\Http\Controllers\Portal\ProjectController as PortalProjectController;
@@ -51,6 +52,14 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware(['auth', 'role:staff'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/notes', [NoteController::class, 'index'])->name('notes.index');
+    Route::post('/notes', [NoteController::class, 'store'])->name('notes.store');
+    Route::put('/notes/{note}', [NoteController::class, 'update'])->name('notes.update');
+    Route::delete('/notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
+    Route::post('/notes/{note}/pin', [NoteController::class, 'togglePin'])->name('notes.pin');
+    Route::post('/notes/{note}/archive', [NoteController::class, 'toggleArchive'])->name('notes.archive');
+    Route::delete('/notes/{note}/attachments/{attachment}', [NoteController::class, 'destroyAttachment'])->name('notes.attachments.destroy');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');

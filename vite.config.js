@@ -21,6 +21,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/pages/project-board.js',
                 'resources/js/pages/documentation-workspace.js',
+                'resources/js/pages/notes.js',
             ],
             refresh: true,
             fonts: [

@@ -45,7 +45,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CHBBStgn.css",
+    "file": "assets/app-DfolZgU3.css",
     "name": "app",
     "names": [
       "app.css"
@@ -78,6 +78,15 @@
     ],
     "css": [
       "assets/documentation-workspace-CPMZCOkC.css"
+    ]
+  },
+  "resources/js/pages/notes.js": {
+    "file": "assets/notes-CJlCKBhF.js",
+    "name": "notes",
+    "src": "resources/js/pages/notes.js",
+    "isEntry": true,
+    "imports": [
+      "_vue.esm-bundler-DypGEy4Z.js"
     ]
   },
   "resources/js/pages/project-board.js": {
