@@ -33,11 +33,31 @@ function containsActive(node, activeId) {
     );
 }
 
+function getCollapsedNodes() {
+    try {
+        return JSON.parse(localStorage.getItem('doc_collapsed_nodes') || '[]');
+    } catch {
+        return [];
+    }
+}
+
+function setNodeCollapsed(nodeId, collapsed) {
+    try {
+        const list = new Set(getCollapsedNodes());
+        if (collapsed) {
+            list.add(Number(nodeId));
+        } else {
+            list.delete(Number(nodeId));
+        }
+        localStorage.setItem('doc_collapsed_nodes', JSON.stringify([...list]));
+    } catch {}
+}
+
 const hasChildren = computed(() => Boolean(props.node.children && props.node.children.length));
 const isActive = computed(() => Number(props.activeId) === Number(props.node.id));
 const hasActiveChild = computed(() => containsActive(props.node, props.activeId));
 
-const isOpen = ref(true);
+const isOpen = ref(!getCollapsedNodes().includes(Number(props.node.id)));
 
 watch(
     hasActiveChild,
@@ -48,6 +68,10 @@ watch(
     },
     { immediate: true }
 );
+
+watch(isOpen, (val) => {
+    setNodeCollapsed(props.node.id, !val);
+});
 
 const href = computed(() => `${props.baseUrl}?page=${props.node.id}`);
 </script>

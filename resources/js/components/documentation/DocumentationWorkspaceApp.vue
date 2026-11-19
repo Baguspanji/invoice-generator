@@ -37,7 +37,16 @@ const comments = ref(page.value?.comments || []);
 const saveState = ref('idle');
 const busy = ref(false);
 const conflict = ref(false);
-const sidebarOpen = ref(true);
+
+const SIDEBAR_STORAGE_KEY = 'doc_sidebar_open';
+const storedSidebar = typeof window !== 'undefined' ? localStorage.getItem(SIDEBAR_STORAGE_KEY) : null;
+const sidebarOpen = ref(storedSidebar !== null ? storedSidebar === 'true' : true);
+
+watch(sidebarOpen, (val) => {
+    try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(val));
+    } catch {}
+});
 
 const searchQuery = ref('');
 const searchResults = ref([]);
