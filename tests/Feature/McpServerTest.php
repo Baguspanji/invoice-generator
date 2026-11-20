@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\TaskGroup;
 use App\Models\User;
+use App\Services\Documentation\HtmlRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -507,4 +508,50 @@ test('mcp dokumentasi menolak task dari project lain', function () {
     $result = mcpTool('link-doc-page-task', ['page_id' => $page->id, 'task_id' => $otherTask->id]);
 
     expect($result['result']['isError'])->toBeTrue();
+});
+
+test('mcp dokumentasi mengonversi tabel markdown dan blok diagram ke node tiptap', function () {
+    User::factory()->create();
+    $project = Project::factory()->create();
+
+    $markdown = <<<'MD'
+# Skema Database
+
+> **Sumber:** basis data `clinic_erp`
+
+```mermaid
+erDiagram
+    ORGANIZATIONS ||--o{ FACILITIES : has
+```
+
+### `organizations`
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | bigint | PK |
+| status | varchar | active\|inactive |
+
+### `roles`
+
+| Kolom | Tipe | |---|---| | id | bigint | | name | varchar |
+MD;
+
+    $created = mcpTool('create-doc-page', [
+        'project_id' => $project->id,
+        'title' => 'Skema Database',
+        'content_markdown' => $markdown,
+    ]);
+    $pageId = mcpData($created, 'id');
+
+    $page = DocumentationPage::findOrFail($pageId);
+    $html = app(HtmlRenderer::class)->toHtml($page->content);
+
+    expect($html)
+        ->toContain('class="mermaid"')
+        ->toContain('<table>')
+        ->toContain('<th><p>Kolom</p></th>')
+        ->toContain('<td><p>active|inactive</p></td>')
+        ->toContain('<td><p>name</p></td>')
+        ->toContain('<blockquote>')
+        ->toContain('<code>organizations</code>');
 });

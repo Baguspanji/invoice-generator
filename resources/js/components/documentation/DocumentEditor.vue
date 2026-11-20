@@ -41,6 +41,26 @@ function insertTable() {
     editor.value?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
 }
 
+function toggleMermaidBlock() {
+    if (!editor.value) {
+        return;
+    }
+
+    if (editor.value.isActive('codeBlock', { language: 'mermaid' })) {
+        editor.value.chain().focus().toggleCodeBlock().run();
+
+        return;
+    }
+
+    if (editor.value.isActive('codeBlock')) {
+        editor.value.chain().focus().updateAttributes('codeBlock', { language: 'mermaid' }).run();
+
+        return;
+    }
+
+    editor.value.chain().focus().setCodeBlock({ language: 'mermaid' }).run();
+}
+
 function pickImage() {
     if (!props.uploadUrl) {
         insertImageByUrl();
@@ -171,8 +191,10 @@ onBeforeUnmount(() => {
                 @click="editor.chain().focus().toggleOrderedList().run()">1. List</button>
             <button type="button" :class="toolbarClass(editor.isActive('blockquote'))"
                 @click="editor.chain().focus().toggleBlockquote().run()">&ldquo;&rdquo;</button>
-            <button type="button" :class="toolbarClass(editor.isActive('codeBlock'))"
+            <button type="button" :class="toolbarClass(editor.isActive('codeBlock') && !editor.isActive('codeBlock', { language: 'mermaid' }))"
                 @click="editor.chain().focus().toggleCodeBlock().run()">{ }</button>
+            <button type="button" :class="toolbarClass(editor.isActive('codeBlock', { language: 'mermaid' }))"
+                @click="toggleMermaidBlock">Diagram</button>
             <span class="mx-1 h-4 w-px bg-slate-200 dark:bg-slate-700"></span>
             <button type="button" :class="toolbarClass(editor.isActive('table'))" @click="insertTable">Tabel</button>
             <button type="button" :class="toolbarClass(editor.isActive('image'))" :disabled="uploading"

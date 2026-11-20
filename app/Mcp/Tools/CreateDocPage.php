@@ -15,7 +15,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 
-#[Description('Create a documentation page (status draft) in a project workspace. Content is Markdown (headings, paragraphs, lists, code fences). The workspace is created automatically if missing.')]
+#[Description('Create a documentation page (status draft) in a project workspace. Content is Markdown (headings, paragraphs, lists, tables, blockquotes, code fences including mermaid). The workspace is created automatically if missing.')]
 class CreateDocPage extends Tool
 {
     /**

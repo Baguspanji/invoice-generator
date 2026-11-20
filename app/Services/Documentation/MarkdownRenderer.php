@@ -207,7 +207,8 @@ class MarkdownRenderer
                 }
 
                 $isHeaderRow = $isHeaderRow || ($cell['type'] ?? '') === 'tableHeader';
-                $cells[] = str_replace("\n", ' ', trim($this->renderInline($cell['content'] ?? [], $depth)));
+                $cellText = str_replace("\n", ' ', trim($this->renderInline($cell['content'] ?? [], $depth)));
+                $cells[] = str_replace('|', '\|', $cellText);
             }
 
             if ($header === [] && $isHeaderRow) {

@@ -46,6 +46,35 @@ class HtmlRenderer
         return $html;
     }
 
+    private const DIAGRAM_PREFIXES = [
+        'flowchart',
+        'graph',
+        'sequencediagram',
+        'classdiagram',
+        'statediagram',
+        'erdiagram',
+        'gantt',
+        'pie',
+        'gitgraph',
+        'journey',
+        'mindmap',
+        'timeline',
+        'quadrantchart',
+        'sankey',
+        'xychart',
+        'block-beta',
+        'packet-beta',
+        'architecture-beta',
+        'kanban',
+        'c4context',
+        'c4container',
+        'c4component',
+        'c4dynamic',
+        'c4deployment',
+        'requirementdiagram',
+        'zenuml',
+    ];
+
     /**
      * @param  array<string, mixed>  $node
      */
@@ -113,13 +142,27 @@ class HtmlRenderer
         $text = $this->plainText($children);
         $language = strtolower((string) ($attrs['language'] ?? ''));
 
-        if ($language === 'mermaid' || $language === 'pele') {
+        if ($language === 'mermaid' || $language === 'pele' || ($language === '' && $this->looksLikeMermaid($text))) {
             return '<div class="mermaid">'.$this->escape($text).'</div>';
         }
 
         $class = $language !== '' ? ' class="language-'.$this->escape($language).'"' : '';
 
         return '<pre><code'.$class.'>'.$this->escape($text).'</code></pre>';
+    }
+
+    private function looksLikeMermaid(string $text): bool
+    {
+        $trimmed = ltrim($text);
+
+        if ($trimmed === '') {
+            return false;
+        }
+
+        $firstLine = strtolower((string) strtok($trimmed, "\r\n"));
+        $firstToken = (string) strtok($firstLine, " \t{(");
+
+        return in_array($firstToken, self::DIAGRAM_PREFIXES, true);
     }
 
     /**

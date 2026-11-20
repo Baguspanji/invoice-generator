@@ -386,6 +386,7 @@ test('pratinjau mengembalikan html ter-escape dan blok mermaid', function () {
     $content = ['type' => 'doc', 'content' => [
         ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => '<script>alert(1)</script>']]],
         ['type' => 'codeBlock', 'attrs' => ['language' => 'mermaid'], 'content' => [['type' => 'text', 'text' => 'graph TD; A-->B;']]],
+        ['type' => 'codeBlock', 'attrs' => ['language' => null], 'content' => [['type' => 'text', 'text' => "erDiagram\n    USERS ||--o{ ROLES : has"]]],
     ]];
 
     $response = $this->actingAs($user)
@@ -395,7 +396,7 @@ test('pratinjau mengembalikan html ter-escape dan blok mermaid', function () {
     $html = $response->json('html');
 
     expect($html)->toContain('&lt;script&gt;')->not->toContain('<script>');
-    expect($html)->toContain('class="mermaid"')->toContain('graph TD; A--&gt;B;');
+    expect($html)->toContain('class="mermaid"')->toContain('graph TD; A--&gt;B;')->toContain('erDiagram');
 });
 
 test('menyimpan konten dengan tabel dan gambar', function () {

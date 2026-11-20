@@ -66,7 +66,7 @@
     ]
   },
   "resources/js/pages/documentation-workspace.js": {
-    "file": "assets/documentation-workspace-D8kyML-V.js",
+    "file": "assets/documentation-workspace-DvlVAkGU.js",
     "name": "documentation-workspace",
     "src": "resources/js/pages/documentation-workspace.js",
     "isEntry": true,
@@ -77,7 +77,7 @@
       "node_modules/pele/dist/pele.js"
     ],
     "css": [
-      "assets/documentation-workspace-CPMZCOkC.css"
+      "assets/documentation-workspace-DE__yaoJ.css"
     ]
   },
   "resources/js/pages/notes.js": {

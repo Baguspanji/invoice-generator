@@ -14,7 +14,7 @@ class ContentValidationService
 {
     private const MAX_DEPTH = 20;
 
-    private const MAX_NODES = 2000;
+    private const MAX_NODES = 100000;
 
     /**
      * Whitelist node yang diizinkan. Sesuaikan bila extension editor berubah.
