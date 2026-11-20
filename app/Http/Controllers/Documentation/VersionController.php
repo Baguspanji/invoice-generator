@@ -14,6 +14,16 @@ class VersionController extends Controller
     public function index(DocumentationPage $page): JsonResponse
     {
         $versions = $page->versions()
+            ->select([
+                'id',
+                'page_id',
+                'version_number',
+                'title',
+                'status',
+                'change_summary',
+                'created_by',
+                'created_at',
+            ])
             ->with('creator')
             ->get()
             ->map(fn (DocumentationVersion $version): array => $this->payload($version));

@@ -223,7 +223,10 @@ class MarkdownToDoc
                     $run++;
                 }
 
-                if ($run >= 1 && $run === $idx) {
+                $hasEmptyGap = $cells[$idx - 1] === '';
+                $headerCols = $hasEmptyGap ? $idx - 1 : $idx;
+
+                if ($run >= 1 && $run === $headerCols) {
                     $separatorIndex = $idx;
                     $colCount = $run;
                     break;
@@ -233,22 +236,16 @@ class MarkdownToDoc
 
         // ponytail: single-line collapsed markdown table detection assumes header cell count matches separator cell count.
         if ($separatorIndex !== null && $colCount > 0 && count($cells) > $colCount) {
+            $hasEmptyGap = $separatorIndex === $colCount + 1 && $cells[$colCount] === '';
+            $stride = $hasEmptyGap ? $colCount + 1 : $colCount;
             $rows = [];
-            $current = [];
 
-            foreach ($cells as $cell) {
-                $current[] = $cell;
-                if (count($current) === $colCount) {
-                    $rows[] = $current;
-                    $current = [];
+            for ($offset = 0; $offset < count($cells); $offset += $stride) {
+                $row = array_slice($cells, $offset, $colCount);
+                if (count($row) < $colCount) {
+                    $row = array_pad($row, $colCount, '');
                 }
-            }
-
-            if ($current !== []) {
-                while (count($current) < $colCount) {
-                    $current[] = '';
-                }
-                $rows[] = $current;
+                $rows[] = $row;
             }
 
             return $rows;

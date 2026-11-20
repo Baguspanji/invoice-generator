@@ -23,19 +23,35 @@ class WorkspaceController extends Controller
             ],
         );
 
-        $selectedPage = null;
+        $selectedPageId = $request->filled('page')
+            ? $space->pages()->whereKey($request->integer('page'))->value('id')
+            : null;
 
-        if ($request->filled('page')) {
-            $selectedPage = $space->pages()
-                ->with(['versions.creator', 'tasks', 'attachments', 'activities.user', 'comments.user'])
-                ->find($request->integer('page'));
-        }
-
-        $selectedPage ??= $space->pages()
-            ->with(['versions.creator', 'tasks', 'attachments', 'activities.user', 'comments.user'])
+        $selectedPageId ??= $space->pages()
             ->orderBy('order_column')
             ->orderBy('id')
-            ->first();
+            ->value('id');
+
+        $selectedPage = $selectedPageId
+            ? $space->pages()
+                ->with([
+                    'versions' => fn ($query) => $query->select([
+                        'id',
+                        'page_id',
+                        'version_number',
+                        'title',
+                        'status',
+                        'change_summary',
+                        'created_by',
+                        'created_at',
+                    ])->with('creator'),
+                    'tasks',
+                    'attachments',
+                    'activities.user',
+                    'comments.user',
+                ])
+                ->find($selectedPageId)
+            : null;
 
         $pagesBase = url('/documentation/pages');
 

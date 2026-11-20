@@ -28,7 +28,18 @@ class DocPageDetail extends Tool
         ]);
 
         try {
-            $page = DocumentationPage::with(['space', 'category', 'tasks', 'versions'])->findOrFail($request->get('page_id'));
+            $page = DocumentationPage::with([
+                'space',
+                'category',
+                'tasks',
+                'versions' => fn ($query) => $query->select([
+                    'id',
+                    'page_id',
+                    'version_number',
+                    'change_summary',
+                    'created_at',
+                ])->limit(10),
+            ])->findOrFail($request->get('page_id'));
         } catch (ModelNotFoundException) {
             return Response::error('Documentation page not found.');
         }

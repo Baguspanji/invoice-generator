@@ -143,7 +143,11 @@ class PageService
     public function tree(DocumentationSpace $space): array
     {
         /** @var Collection<int, DocumentationPage> $pages */
-        $pages = $space->pages()->orderBy('order_column')->orderBy('id')->get();
+        $pages = $space->pages()
+            ->select(['id', 'space_id', 'category_id', 'parent_id', 'title', 'status', 'order_column'])
+            ->orderBy('order_column')
+            ->orderBy('id')
+            ->get();
 
         $byParent = $pages->groupBy(fn (DocumentationPage $page) => $page->parent_id ?? 0);
 

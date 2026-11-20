@@ -45,6 +45,7 @@ class ListDocPages extends Tool
         $search = trim((string) $request->get('search'));
 
         $pages = $space->pages()
+            ->select(['id', 'space_id', 'title', 'parent_id', 'category_id', 'status', 'lock_version', 'updated_at'])
             ->when($request->get('status'), fn ($query, $status) => $query->where('status', $status))
             ->when($search !== '', fn ($query) => $query->where(function ($inner) use ($search) {
                 $inner->where('title', 'like', "%{$search}%")->orWhere('content', 'like', "%{$search}%");

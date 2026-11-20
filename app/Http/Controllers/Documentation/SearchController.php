@@ -28,8 +28,7 @@ class SearchController extends Controller
             return response()->json(['results' => []]);
         }
 
-        $pages = DocumentationPage::query()
-            ->with('space')
+        $pageIds = DocumentationPage::query()
             ->when(
                 $request->filled('project_id'),
                 fn ($query) => $query->whereHas(
@@ -45,7 +44,16 @@ class SearchController extends Controller
             }))
             ->orderBy('title')
             ->limit(20)
-            ->get();
+            ->pluck('id');
+
+        $pages = $pageIds->isEmpty()
+            ? collect()
+            : DocumentationPage::query()
+                ->with('space')
+                ->whereIn('id', $pageIds)
+                ->get()
+                ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
 
         $results = $pages->map(fn (DocumentationPage $page): array => [
             'id' => $page->id,
