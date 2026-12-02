@@ -19,7 +19,7 @@ class LoginController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $credentials = $request->credentials();
-        $remember = $request->boolean('remember');
+        $remember = $request->boolean('remember-me');
 
         if (! Auth::attempt($credentials, $remember)) {
             return back()
