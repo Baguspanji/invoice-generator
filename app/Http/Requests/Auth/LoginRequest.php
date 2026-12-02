@@ -21,6 +21,10 @@ class LoginRequest extends FormRequest
         if (! $this->filled('login') && $this->filled('email')) {
             $this->merge(['login' => $this->input('email')]);
         }
+
+        if ($this->has('remember')) {
+            $this->merge(['remember' => $this->boolean('remember')]);
+        }
     }
 
     /**

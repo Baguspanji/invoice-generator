@@ -44,6 +44,20 @@ test('pengguna dapat login dengan kredensial valid', function () {
     $this->assertAuthenticatedAs($user);
 });
 
+test('pengguna dapat login dengan checklist ingat saya', function () {
+    $user = User::factory()->create(['remember_token' => null]);
+
+    $response = $this->post('/login', [
+        'login' => $user->email,
+        'password' => 'password',
+        'remember' => 'on',
+    ]);
+
+    $response->assertRedirect(route('dashboard'));
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->remember_token)->not->toBeNull();
+});
+
 test('login gagal dengan kredensial salah', function () {
     User::factory()->create(['email' => 'admin@perusahaan.com']);
 
