@@ -29,6 +29,35 @@ test('pengguna terotentikasi dapat melihat daftar proyek', function () {
         ->assertSee('Aplikasi Kasir Mobile');
 });
 
+test('daftar proyek diurutkan berdasarkan task terakhir diupdate', function () {
+    $user = User::factory()->create();
+
+    $projectOldTask = Project::factory()->create(['name' => 'Proyek Task Lama', 'created_at' => now()->subMinute()]);
+    $group1 = TaskGroup::factory()->create(['project_id' => $projectOldTask->id]);
+    Task::factory()->create([
+        'project_id' => $projectOldTask->id,
+        'task_group_id' => $group1->id,
+        'updated_at' => now()->subHours(5),
+    ]);
+
+    $projectNewTask = Project::factory()->create(['name' => 'Proyek Task Baru', 'created_at' => now()->subHours(10)]);
+    $group2 = TaskGroup::factory()->create(['project_id' => $projectNewTask->id]);
+    Task::factory()->create([
+        'project_id' => $projectNewTask->id,
+        'task_group_id' => $group2->id,
+        'updated_at' => now()->subHour(),
+    ]);
+
+    $projectNoTask = Project::factory()->create(['name' => 'Proyek Tanpa Task', 'created_at' => now()]);
+
+    $response = $this->actingAs($user)
+        ->get('/projects')
+        ->assertOk();
+
+    expect($response->viewData('projects')->pluck('name')->all())
+        ->toBe(['Proyek Task Baru', 'Proyek Task Lama', 'Proyek Tanpa Task']);
+});
+
 test('pengguna dapat membuat proyek baru dan grup task default diinisialisasi', function () {
     $user = User::factory()->create();
     $customer = Customer::factory()->create();

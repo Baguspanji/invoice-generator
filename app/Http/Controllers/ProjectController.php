@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Label;
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,12 @@ class ProjectController extends Controller
             ->when($request->query('search'), fn ($query, $search) => $query->where('name', 'like', "%{$search}%"))
             ->when($request->query('customer_id'), fn ($query, $customerId) => $query->where('customer_id', $customerId))
             ->when($request->boolean('archived'), fn ($query) => $query->archived(), fn ($query) => $query->active())
+            ->orderByDesc(
+                Task::select('updated_at')
+                    ->whereColumn('project_id', 'projects.id')
+                    ->latest('updated_at')
+                    ->limit(1)
+            )
             ->latest()
             ->paginate(12)
             ->withQueryString();
