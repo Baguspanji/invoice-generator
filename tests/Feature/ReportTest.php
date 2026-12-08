@@ -19,7 +19,8 @@ test('pengguna terotentikasi dapat melihat laporan pendapatan', function () {
         ->get('/reports')
         ->assertOk()
         ->assertSee('Laporan Pendapatan')
-        ->assertSee('Breakdown per Kategori');
+        ->assertSee('Breakdown per Kategori')
+        ->assertSee('Aging Piutang');
 });
 
 test('filter periode harian dan tahunan dapat ditampilkan', function () {

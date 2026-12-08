@@ -24,6 +24,7 @@
                 ],
                 'order_column' => $task->order_column,
                 'completed_at' => $task->completed_at?->toISOString(),
+                'due_date' => $task->due_date?->toDateString(),
                 'assigned_user' => $task->assignedUser ? [
                     'id' => $task->assignedUser->id,
                     'name' => $task->assignedUser->name,
@@ -104,6 +105,7 @@
                 'tasksStore' => route('projects.tasks.store', $project),
                 'tasksBase' => url("/projects/{$project->id}/tasks"),
                 'moveTask' => route('projects.tasks.move', $project),
+                'chunkUpload' => route('uploads.chunks.store'),
                 'invoicesBase' => url('/invoices'),
                 'generateInvoice' => route('projects.invoices.generate', $project),
             ],

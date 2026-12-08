@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ChunkUploadController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documentation\ActivityController as DocumentationActivityController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectInvoiceController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TimeLogController;
 use Illuminate\Support\Facades\Auth;
@@ -62,6 +64,8 @@ Route::middleware(['auth', 'role:staff'])->group(function (): void {
     Route::delete('/notes/{note}/attachments/{attachment}', [NoteController::class, 'destroyAttachment'])->name('notes.attachments.destroy');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/timesheet', [ReportController::class, 'timesheet'])->name('reports.timesheet');
+    Route::get('/reports/calendar', [ReportController::class, 'calendar'])->name('reports.calendar');
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
     Route::get('/reports/export-excel', [ReportController::class, 'exportExcel'])->name('reports.export-excel');
     Route::get('/reports/recap', [ReportController::class, 'recapPdf'])->name('reports.recap');
@@ -70,6 +74,8 @@ Route::middleware(['auth', 'role:staff'])->group(function (): void {
     Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
     Route::post('/settings/mcp-tokens', [SettingController::class, 'storeToken'])->name('settings.mcp-tokens.store');
     Route::delete('/settings/mcp-tokens/{mcpToken}', [SettingController::class, 'destroyToken'])->name('settings.mcp-tokens.destroy');
+
+    Route::post('/uploads/chunks', [ChunkUploadController::class, 'store'])->name('uploads.chunks.store');
 
     Route::resource('projects', ProjectController::class);
     Route::prefix('projects/{project}')->name('projects.')->group(function (): void {
@@ -80,6 +86,9 @@ Route::middleware(['auth', 'role:staff'])->group(function (): void {
         Route::post('tasks/{task}/time-log', [TimeLogController::class, 'store'])->name('tasks.time-log.store');
         Route::delete('tasks/{task}/time-log/{timeLog}', [TimeLogController::class, 'destroy'])->name('tasks.time-log.destroy');
         Route::delete('tasks/{task}/attachments/{attachment}', [TaskController::class, 'destroyAttachment'])->name('tasks.attachments.destroy');
+        Route::get('tasks/{task}/comments', [TaskCommentController::class, 'index'])->name('tasks.comments.index');
+        Route::post('tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
+        Route::delete('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
         Route::post('invoices/generate', [ProjectInvoiceController::class, 'store'])->name('invoices.generate');
     });
 
@@ -129,15 +138,26 @@ Route::middleware(['auth', 'role:staff'])->group(function (): void {
     Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
     Route::get('/invoices/export', [InvoiceController::class, 'export'])->name('invoices.export');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])
+        ->middleware('invoice.unpaid')
+        ->name('invoices.edit');
+    Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])
+        ->middleware('invoice.unpaid')
+        ->name('invoices.update');
+    Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy'])
+        ->middleware('invoice.unpaid')
+        ->name('invoices.destroy');
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
     Route::get('/invoices/{invoice}/excel', [InvoiceController::class, 'exportItems'])->name('invoices.excel');
 
     Route::post('/invoices/{invoice}/pay', [InvoiceController::class, 'markAsPaid'])
-        ->middleware('invoice.unpaid')
         ->name('invoices.pay');
     Route::post('/invoices/{invoice}/cancel', [InvoiceController::class, 'markAsCancelled'])
-        ->middleware('invoice.unpaid')
         ->name('invoices.cancel');
+    Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'storePayment'])
+        ->name('invoices.payments.store');
+    Route::delete('/invoices/{invoice}/payments/{payment}', [InvoiceController::class, 'destroyPayment'])
+        ->name('invoices.payments.destroy');
 });
 
 Route::middleware(['auth', 'role:customer'])->prefix('portal')->name('portal.')->group(function (): void {

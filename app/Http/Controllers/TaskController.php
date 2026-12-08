@@ -25,11 +25,17 @@ class TaskController extends Controller
             'assigned_to_user_id' => ['nullable', 'exists:users,id'],
             'estimation' => ['nullable', 'numeric', 'min:0'],
             'fixed_price' => ['nullable', 'numeric', 'min:0'],
+            'due_date' => ['nullable', 'date'],
             'billable' => ['nullable', 'boolean'],
             'label_ids' => ['nullable', 'array'],
             'label_ids.*' => ['exists:labels,id'],
             'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['file', 'max:10240'],
+            'attachments.*' => ['file', 'max:102400'],
+            'uploaded_attachments' => ['nullable', 'array'],
+            'uploaded_attachments.*.file_name' => ['required_with:uploaded_attachments', 'string', 'max:255'],
+            'uploaded_attachments.*.file_path' => ['required_with:uploaded_attachments', 'string', 'max:500'],
+            'uploaded_attachments.*.file_size' => ['nullable', 'integer', 'min:0'],
+            'uploaded_attachments.*.mime_type' => ['nullable', 'string', 'max:255'],
         ]);
 
         $parent = null;
@@ -59,6 +65,7 @@ class TaskController extends Controller
             'assigned_to_user_id' => $validated['assigned_to_user_id'] ?? null,
             'estimation' => $validated['estimation'] ?? null,
             'fixed_price' => $validated['fixed_price'] ?? null,
+            'due_date' => $validated['due_date'] ?? null,
             'billable' => $request->boolean('billable', false),
             'order_column' => $maxOrder + 1,
         ]);
@@ -79,6 +86,12 @@ class TaskController extends Controller
             }
         }
 
+        $this->attachUploadedFiles($task, $validated['uploaded_attachments'] ?? []);
+
+        $task->recordActivity('created', auth()->id(), [
+            'title' => $task->title,
+        ]);
+
         return redirect()
             ->route('projects.show', $project)
             ->with('success', $parent ? 'Subtask berhasil ditambahkan.' : 'Task berhasil ditambahkan.');
@@ -94,12 +107,18 @@ class TaskController extends Controller
             'assigned_to_user_id' => ['nullable', 'exists:users,id'],
             'estimation' => ['nullable', 'numeric', 'min:0'],
             'fixed_price' => ['nullable', 'numeric', 'min:0'],
+            'due_date' => ['nullable', 'date'],
             'billable' => ['nullable', 'boolean'],
             'completed' => ['nullable', 'boolean'],
             'label_ids' => ['nullable', 'array'],
             'label_ids.*' => ['exists:labels,id'],
             'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['file', 'max:10240'],
+            'attachments.*' => ['file', 'max:102400'],
+            'uploaded_attachments' => ['nullable', 'array'],
+            'uploaded_attachments.*.file_name' => ['required_with:uploaded_attachments', 'string', 'max:255'],
+            'uploaded_attachments.*.file_path' => ['required_with:uploaded_attachments', 'string', 'max:500'],
+            'uploaded_attachments.*.file_size' => ['nullable', 'integer', 'min:0'],
+            'uploaded_attachments.*.mime_type' => ['nullable', 'string', 'max:255'],
         ]);
 
         $completedAt = $task->completed_at;
@@ -125,6 +144,7 @@ class TaskController extends Controller
             'assigned_to_user_id' => $validated['assigned_to_user_id'] ?? null,
             'estimation' => $validated['estimation'] ?? null,
             'fixed_price' => $validated['fixed_price'] ?? null,
+            'due_date' => array_key_exists('due_date', $validated) ? $validated['due_date'] : $task->due_date,
             'billable' => $request->has('billable') ? $request->boolean('billable') : $task->billable,
             'completed_at' => $completedAt,
         ]);
@@ -148,6 +168,13 @@ class TaskController extends Controller
                 ]);
             }
         }
+
+        $this->attachUploadedFiles($task, $validated['uploaded_attachments'] ?? []);
+
+        $task->recordActivity('updated', auth()->id(), [
+            'title' => $task->title,
+            'completed' => (bool) $task->completed_at,
+        ]);
 
         return redirect()
             ->route('projects.show', $project)
@@ -202,6 +229,12 @@ class TaskController extends Controller
             }
         }
 
+        $task->recordActivity('moved', auth()->id(), [
+            'title' => $task->title,
+            'to_group' => $group->name,
+            'completed' => (bool) $task->completed_at,
+        ]);
+
         return response()->json([
             'success' => true,
             'task' => $task,
@@ -223,6 +256,30 @@ class TaskController extends Controller
         return redirect()
             ->route('projects.show', $project)
             ->with('success', 'Task berhasil dihapus.');
+    }
+
+    /**
+     * @param  array<int, array{file_name: string, file_path: string, file_size?: int|null, mime_type?: string|null}>  $uploaded
+     */
+    private function attachUploadedFiles(Task $task, array $uploaded): void
+    {
+        foreach ($uploaded as $file) {
+            $path = $file['file_path'] ?? null;
+            if (! is_string($path) || ! str_starts_with($path, 'task-attachments/')) {
+                continue;
+            }
+
+            if (! Storage::disk('public')->exists($path)) {
+                continue;
+            }
+
+            $task->attachments()->create([
+                'file_name' => $file['file_name'],
+                'file_path' => $path,
+                'file_size' => $file['file_size'] ?? Storage::disk('public')->size($path),
+                'mime_type' => $file['mime_type'] ?? Storage::disk('public')->mimeType($path),
+            ]);
+        }
     }
 
     public function destroyAttachment(Project $project, Task $task, TaskAttachment $attachment): RedirectResponse

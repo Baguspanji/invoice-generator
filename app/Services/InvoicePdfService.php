@@ -16,6 +16,7 @@ class InvoicePdfService
     {
         return Setting::getMany([
             'sender_id_number',
+            'sender_npwp',
             'sender_name',
             'sender_address',
             'sender_phone',

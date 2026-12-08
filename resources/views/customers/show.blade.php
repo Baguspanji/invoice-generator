@@ -32,6 +32,10 @@
                     <dd class="text-dark dark:text-white">{{ $customer->isCompany() ? $customer->name : ($customer->identity_number ?? '-') }}</dd>
                 </div>
                 <div>
+                    <dt class="font-medium text-slate-500 dark:text-slate-400">NPWP</dt>
+                    <dd class="text-dark dark:text-white">{{ $customer->npwp ?? '-' }}</dd>
+                </div>
+                <div>
                     <dt class="font-medium text-slate-500 dark:text-slate-400">Email</dt>
                     <dd class="text-dark dark:text-white">{{ $customer->email ?? '-' }}</dd>
                 </div>

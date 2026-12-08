@@ -9,6 +9,14 @@
             <p class="text-sm text-slate-500 dark:text-slate-400">Ringkasan periodik harian, bulanan, dan tahunan</p>
         </div>
         <div class="flex items-center gap-2 print:hidden">
+            <a href="{{ route('reports.timesheet') }}"
+                class="flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition duration-150 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+                Timesheet
+            </a>
+            <a href="{{ route('reports.calendar') }}"
+                class="flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition duration-150 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+                Kalender Task
+            </a>
             {{-- <a href="{{ route('reports.export', request()->query()) }}"
                 class="flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition duration-150 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
                 <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
@@ -157,6 +165,66 @@
                     </tr>
                 </tfoot>
             </table>
+        </div>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <h3 class="mb-1 text-lg font-bold text-dark dark:text-white">Aging Piutang</h3>
+            <p class="mb-4 text-sm text-slate-500 dark:text-slate-400">Outstanding UNPAID/PARTIAL per umur jatuh tempo.</p>
+            <div class="space-y-3">
+                @foreach ($agingBuckets as $bucket)
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-slate-600 dark:text-slate-300">{{ $bucket['label'] }} <span class="text-xs text-slate-400">({{ $bucket['count'] }})</span></span>
+                        <span class="font-semibold text-dark dark:text-white">Rp {{ number_format($bucket['total'], 0, ',', '.') }}</span>
+                    </div>
+                @endforeach
+                <div class="border-t border-slate-200 pt-3 dark:border-slate-700">
+                    <div class="flex items-center justify-between text-sm font-bold">
+                        <span class="text-dark dark:text-white">Total Piutang</span>
+                        <span class="text-dark dark:text-white">Rp {{ number_format($agingTotal, 0, ',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900 lg:col-span-2">
+            <h3 class="border-b border-slate-200 px-6 py-4 text-lg font-bold text-dark dark:border-slate-700 dark:text-white">Invoice Belum Lunas</h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
+                    <thead class="bg-slate-50 dark:bg-slate-800">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Invoice</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pelanggan</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Jatuh Tempo</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sisa</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-700 dark:bg-slate-900">
+                        @forelse ($agingInvoices as $row)
+                            <tr class="transition duration-150 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <td class="whitespace-nowrap px-6 py-3 text-sm">
+                                    <a href="{{ route('invoices.show', $row['invoice']) }}" class="font-medium text-primary hover:underline">{{ $row['invoice']->invoice_number }}</a>
+                                </td>
+                                <td class="whitespace-nowrap px-6 py-3 text-sm text-slate-600 dark:text-slate-300">{{ $row['invoice']->customer->name ?? '-' }}</td>
+                                <td class="whitespace-nowrap px-6 py-3 text-sm">
+                                    <span class="{{ $row['days_overdue'] > 0 ? 'font-semibold text-red-600 dark:text-red-400' : 'text-slate-600 dark:text-slate-300' }}">
+                                        {{ $row['invoice']->due_date?->format('d M Y') ?? '-' }}
+                                        @if ($row['days_overdue'] > 0)
+                                            <span class="text-xs">({{ $row['days_overdue'] }} hari)</span>
+                                        @endif
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap px-6 py-3 text-right text-sm font-semibold text-dark dark:text-white">Rp {{ number_format($row['outstanding'], 0, ',', '.') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">Tidak ada piutang outstanding.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 @endsection

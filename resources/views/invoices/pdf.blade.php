@@ -410,6 +410,9 @@
                 <p class="brand-sub">
                     {{ $settings['sender_address'] ?? '' }}<br>
                     {{ $settings['sender_phone'] ?? '' }}
+                    @if (! empty($settings['sender_npwp']))
+                        <br>NPWP: {{ $settings['sender_npwp'] }}
+                    @endif
                 </p>
             </td>
             <td style="width: 42%;">
@@ -432,6 +435,9 @@
                     @elseif ($invoice->customer->identity_number)
                         <p>No. KTP: {{ $invoice->customer->identity_number }}</p>
                     @endif
+                    @if ($invoice->customer->npwp)
+                        <p>NPWP: {{ $invoice->customer->npwp }}</p>
+                    @endif
                     @if ($invoice->customer->address)
                         <p>{{ $invoice->customer->address }}</p>
                     @endif
@@ -453,6 +459,18 @@
                         <td class="meta-label">Jatuh Tempo</td>
                         <td class="meta-value">{{ $invoice->due_date->translatedFormat('j F Y') }}</td>
                     </tr>
+                    @if ($invoice->tax_invoice_number)
+                        <tr>
+                            <td class="meta-label">No. Faktur Pajak</td>
+                            <td class="meta-value">{{ $invoice->tax_invoice_number }}</td>
+                        </tr>
+                    @endif
+                    @if ($invoice->ppn_rate !== null)
+                        <tr>
+                            <td class="meta-label">Tarif PPN</td>
+                            <td class="meta-value">{{ rtrim(rtrim(number_format((float) $invoice->ppn_rate, 2, '.', ''), '0'), '.') }}%</td>
+                        </tr>
+                    @endif
                     @if ($invoice->paid_at)
                         <tr>
                             <td class="meta-label">Tanggal Bayar</td>

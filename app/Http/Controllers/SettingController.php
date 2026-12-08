@@ -16,6 +16,7 @@ class SettingController extends Controller
     private array $groups = [
         'sender' => [
             'sender_id_number' => 'No. KTP Pengirim',
+            'sender_npwp' => 'NPWP Pengirim',
             'sender_name' => 'Nama Pengirim',
             'sender_address' => 'Alamat Pengirim',
             'sender_phone' => 'No. HP Pengirim',

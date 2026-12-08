@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'billable',
     'order_column',
     'completed_at',
+    'due_date',
 ])]
 class Task extends Model
 {
@@ -44,6 +45,7 @@ class Task extends Model
             'billable' => 'boolean',
             'order_column' => 'integer',
             'completed_at' => 'datetime',
+            'due_date' => 'date',
         ];
     }
 
@@ -135,6 +137,22 @@ class Task extends Model
     }
 
     /**
+     * @return HasMany<TaskComment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(TaskComment::class)->latest();
+    }
+
+    /**
+     * @return HasMany<TaskActivity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(TaskActivity::class)->latest();
+    }
+
+    /**
      * @return BelongsToMany<DocumentationPage, $this>
      */
     public function documentationPages(): BelongsToMany
@@ -148,9 +166,25 @@ class Task extends Model
         return $this->completed_at !== null;
     }
 
+    public function isOverdue(): bool
+    {
+        return $this->due_date !== null
+            && ! $this->isCompleted()
+            && $this->due_date->isPast();
+    }
+
     public function totalLoggedMinutes(): int
     {
         return (int) $this->timeLogs()->sum('minutes');
+    }
+
+    public function recordActivity(string $action, ?int $userId = null, array $meta = []): TaskActivity
+    {
+        return $this->activities()->create([
+            'user_id' => $userId,
+            'action' => $action,
+            'meta' => $meta ?: null,
+        ]);
     }
 
     /**

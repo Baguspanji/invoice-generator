@@ -51,6 +51,30 @@ class ReportExport
         $category->getStyle("B2:B{$lastRow}")->getNumberFormat()->setFormatCode('#,##0');
         ExcelDownload::finish($category, 2, $lastRow);
 
+        $aging = $spreadsheet->createSheet();
+        $aging->setTitle('Aging Piutang');
+        $aging->fromArray([['Invoice', 'Pelanggan', 'Jatuh Tempo', 'Umur (hari)', 'Sisa (Rp)']], null, 'A1');
+
+        $row = 2;
+        foreach (($data['agingInvoices'] ?? []) as $item) {
+            $invoice = $item['invoice'];
+            $aging->fromArray([[
+                $invoice->invoice_number,
+                $invoice->customer->name ?? '-',
+                $invoice->due_date?->format('Y-m-d') ?? '-',
+                $item['days_overdue'],
+                (float) $item['outstanding'],
+            ]], null, "A{$row}");
+            $row++;
+        }
+
+        $lastRow = max($row - 1, 1);
+        ExcelDownload::styleHeader($aging, 'A1:E1');
+        ExcelDownload::styleBorders($aging, "A1:E{$lastRow}");
+        $aging->getStyle("D2:D{$lastRow}")->getNumberFormat()->setFormatCode('0');
+        $aging->getStyle("E2:E{$lastRow}")->getNumberFormat()->setFormatCode('#,##0');
+        ExcelDownload::finish($aging, 5, $lastRow);
+
         return $spreadsheet;
     }
 }

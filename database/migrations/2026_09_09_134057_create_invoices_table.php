@@ -21,7 +21,7 @@ return new class extends Migration
             $table->decimal('tax_amount', 15, 2)->default(0);
             $table->decimal('discount_amount', 15, 2)->default(0);
             $table->decimal('total_amount', 15, 2)->default(0);
-            $table->enum('status', ['UNPAID', 'PAID', 'CANCELLED'])->default('UNPAID');
+            $table->enum('status', ['UNPAID', 'PARTIAL', 'PAID', 'CANCELLED'])->default('UNPAID');
             $table->timestamp('paid_at')->nullable();
             $table->string('pdf_r2_path', 255)->nullable();
             $table->timestamps();

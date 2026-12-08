@@ -29,11 +29,13 @@ test('pengguna dapat menambah pelanggan', function () {
         'name' => 'CV Sumber Rejeki',
         'email' => 'halo@sumberrejeki.id',
         'phone' => '081234567890',
+        'npwp' => '12.345.678.9-012.000',
         'address' => 'Jl. Merdeka No. 1',
     ]);
 
     $customer = Customer::where('name', 'CV Sumber Rejeki')->first();
     expect($customer)->not->toBeNull();
+    expect($customer->npwp)->toBe('12.345.678.9-012.000');
     $response->assertRedirect(route('customers.show', $customer));
 });
 

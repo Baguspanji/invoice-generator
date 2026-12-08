@@ -5,6 +5,7 @@ namespace App\Enums;
 enum InvoiceStatus: string
 {
     case UNPAID = 'UNPAID';
+    case PARTIAL = 'PARTIAL';
     case PAID = 'PAID';
     case CANCELLED = 'CANCELLED';
 
@@ -12,6 +13,7 @@ enum InvoiceStatus: string
     {
         return match ($this) {
             self::UNPAID => 'Unpaid',
+            self::PARTIAL => 'Partial',
             self::PAID => 'Paid',
             self::CANCELLED => 'Cancelled',
         };

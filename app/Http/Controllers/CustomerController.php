@@ -99,6 +99,7 @@ class CustomerController extends Controller
         return $request->validate([
             'type' => ['required', Rule::enum(CustomerType::class)],
             'identity_number' => ['nullable', 'string', 'max:50'],
+            'npwp' => ['nullable', 'string', 'max:50'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],

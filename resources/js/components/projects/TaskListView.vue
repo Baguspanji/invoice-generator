@@ -4,6 +4,8 @@ import {
     priorityLabel,
     priorityBadgeClass,
     isTaskCompleted,
+    isTaskOverdue,
+    formatDueDate,
     isPreviewableImage,
     subtaskProgress,
 } from './utils';
@@ -163,10 +165,17 @@ function rowsOf(task) {
 
                             <!-- Priority -->
                             <td class="px-4 py-3">
-                                <span class="inline-flex rounded px-2 py-0.5 text-xs font-semibold"
-                                    :class="priorityBadgeClass(row.priority)">
-                                    {{ priorityLabel(row.priority) }}
-                                </span>
+                                <div class="flex flex-col gap-1">
+                                    <span class="inline-flex w-fit rounded px-2 py-0.5 text-xs font-semibold"
+                                        :class="priorityBadgeClass(row.priority)">
+                                        {{ priorityLabel(row.priority) }}
+                                    </span>
+                                    <span v-if="row.due_date"
+                                        class="inline-flex w-fit rounded px-2 py-0.5 text-[10px] font-semibold"
+                                        :class="isTaskOverdue(row) ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'">
+                                        Due {{ formatDueDate(row.due_date) }}
+                                    </span>
+                                </div>
                             </td>
 
                             <!-- Assignee -->

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
+use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -56,10 +57,12 @@ class DashboardController extends Controller
             ->where('status', InvoiceStatus::PAID)
             ->sum('total_amount');
 
-        $totalReceivable = Invoice::whereYear('invoice_date', $selectedYear)
+        $receivableInvoices = Invoice::whereYear('invoice_date', $selectedYear)
             ->when($selectedMonth !== '', fn ($query) => $query->whereMonth('invoice_date', (int) $selectedMonth))
-            ->where('status', InvoiceStatus::UNPAID)
-            ->sum('total_amount');
+            ->whereIn('status', [InvoiceStatus::UNPAID, InvoiceStatus::PARTIAL]);
+
+        $totalReceivable = (float) (clone $receivableInvoices)->sum('total_amount')
+            - (float) Payment::whereIn('invoice_id', (clone $receivableInvoices)->select('id'))->sum('amount');
 
         $totalInvoices = Invoice::whereYear('invoice_date', $selectedYear)
             ->when($selectedMonth !== '', fn ($query) => $query->whereMonth('invoice_date', (int) $selectedMonth))

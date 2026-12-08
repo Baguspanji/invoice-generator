@@ -1,4 +1,11 @@
 {
+  "__plugin-vue_export-helper-C7CEPrts.js": {
+    "file": "assets/_plugin-vue_export-helper-C7CEPrts.js",
+    "name": "_plugin-vue_export-helper",
+    "imports": [
+      "_vue.esm-bundler-fOBiWcfb.js"
+    ]
+  },
   "_fonts-C9MNnjVw.css": {
     "file": "assets/fonts-C9MNnjVw.css",
     "src": "_fonts-C9MNnjVw.css"
@@ -45,7 +52,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-jnsPui6J.css",
+    "file": "assets/app-UkvjIZC2.css",
     "name": "app",
     "names": [
       "app.css"
@@ -66,12 +73,13 @@
     ]
   },
   "resources/js/pages/documentation-workspace.js": {
-    "file": "assets/documentation-workspace-DAhDaP-x.js",
+    "file": "assets/documentation-workspace-BQPP5zon.js",
     "name": "documentation-workspace",
     "src": "resources/js/pages/documentation-workspace.js",
     "isEntry": true,
     "imports": [
-      "_vue.esm-bundler-fOBiWcfb.js"
+      "_vue.esm-bundler-fOBiWcfb.js",
+      "__plugin-vue_export-helper-C7CEPrts.js"
     ],
     "dynamicImports": [
       "node_modules/.pnpm/pele@1.13.0/node_modules/pele/dist/pele.js"
@@ -90,12 +98,16 @@
     ]
   },
   "resources/js/pages/project-board.js": {
-    "file": "assets/project-board-BKqwq_Hl.js",
+    "file": "assets/project-board-CMwa8mpj.js",
     "name": "project-board",
     "src": "resources/js/pages/project-board.js",
     "isEntry": true,
     "imports": [
-      "_vue.esm-bundler-fOBiWcfb.js"
+      "_vue.esm-bundler-fOBiWcfb.js",
+      "__plugin-vue_export-helper-C7CEPrts.js"
+    ],
+    "css": [
+      "assets/project-board-B6415QtA.css"
     ]
   }
 }

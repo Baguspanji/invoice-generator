@@ -29,6 +29,20 @@ export function isTaskCompleted(task) {
     return Boolean(task.completed_at);
 }
 
+export function isTaskOverdue(task) {
+    if (!task?.due_date || isTaskCompleted(task)) return false;
+    const due = new Date(task.due_date + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return due < today;
+}
+
+export function formatDueDate(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr + 'T00:00:00');
+    return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
 export function subtaskProgress(task) {
     const subtasks = task.subtasks || [];
     return {

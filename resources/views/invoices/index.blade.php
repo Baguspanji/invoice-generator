@@ -52,7 +52,7 @@
                     placeholder="Cari No. Invoice / Pelanggan">
             </div>
             <div class="flex items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-                @foreach (['' => 'Semua', 'PAID' => 'Dibayar', 'UNPAID' => 'Belum Dibayar', 'CANCELLED' => 'Batal'] as $value => $label)
+                @foreach (['' => 'Semua', 'PAID' => 'Dibayar', 'PARTIAL' => 'Sebagian', 'UNPAID' => 'Belum Dibayar', 'CANCELLED' => 'Batal'] as $value => $label)
                     <a href="{{ route('invoices.index', array_merge(request()->except('status', 'page'), $value !== '' ? ['status' => $value] : [])) }}"
                         class="{{ (string) request('status', '') === (string) $value ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:text-dark dark:text-slate-400 dark:hover:text-white' }} whitespace-nowrap rounded-md px-4 py-1.5 text-sm {{ (string) request('status', '') === (string) $value ? 'font-semibold' : 'font-medium' }}">
                         {{ $label }}
@@ -101,7 +101,11 @@
                             <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
                                 {{ $invoice->invoice_date?->format('d/m/Y') }}</td>
                             <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
-                                {{ $invoice->due_date?->format('d/m/Y') }}</td>
+                                {{ $invoice->due_date?->format('d/m/Y') }}
+                                @if ($invoice->due_date && $invoice->due_date->isPast() && in_array(($invoice->status instanceof \BackedEnum ? $invoice->status->value : $invoice->status), ['UNPAID', 'PARTIAL'], true))
+                                    <span class="ml-1 inline-flex rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-600 dark:bg-red-500/10 dark:text-red-400">Overdue</span>
+                                @endif
+                            </td>
                             <td
                                 class="whitespace-nowrap px-6 py-4 text-right text-sm font-semibold text-dark dark:text-white">
                                 Rp {{ number_format($invoice->total_amount, 0, ',', '.') }}</td>
@@ -128,7 +132,7 @@
                                             </path>
                                         </svg>
                                     </a>
-                                    @if (($invoice->status instanceof \BackedEnum ? $invoice->status->value : $invoice->status) === 'UNPAID')
+                                    @if (in_array(($invoice->status instanceof \BackedEnum ? $invoice->status->value : $invoice->status), ['UNPAID', 'PARTIAL'], true))
                                         <form method="POST" action="{{ route('invoices.pay', $invoice) }}" class="inline">
                                             @csrf
                                             <button type="submit"
@@ -142,8 +146,9 @@
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ route('invoices.cancel', $invoice) }}"
-                                            class="inline" onsubmit="return confirm('Batalkan invoice ini?')">
+                                            class="inline js-cancel-invoice-form">
                                             @csrf
+                                            <input type="hidden" name="cancellation_reason">
                                             <button type="submit"
                                                 class="text-slate-500 hover:text-red-600 dark:text-slate-400"
                                                 title="Batalkan">
@@ -179,3 +184,24 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.querySelectorAll('.js-cancel-invoice-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                const reason = window.prompt('Alasan pembatalan invoice:');
+                if (reason === null) {
+                    event.preventDefault();
+                    return;
+                }
+                const trimmed = reason.trim();
+                if (!trimmed) {
+                    event.preventDefault();
+                    window.alert('Alasan pembatalan wajib diisi.');
+                    return;
+                }
+                form.querySelector('input[name="cancellation_reason"]').value = trimmed;
+            });
+        });
+    </script>
+@endpush

@@ -49,6 +49,31 @@
                         <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
+                <div>
+                    <label for="tax_invoice_number" class="block text-sm font-medium text-slate-700 dark:text-slate-300">No. Faktur Pajak (opsional)</label>
+                    <input type="text" name="tax_invoice_number" id="tax_invoice_number" value="{{ old('tax_invoice_number') }}"
+                        class="mt-1 block w-full rounded-lg border border-slate-200 py-2.5 px-3 text-sm focus:border-primary focus:ring-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        placeholder="010.000-00.00000000">
+                    @error('tax_invoice_number')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label for="ppn_rate" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Tarif PPN (%)</label>
+                    <div class="mt-1 flex gap-2">
+                        <input type="number" name="ppn_rate" id="ppn_rate" value="{{ old('ppn_rate') }}" min="0" max="100" step="0.01"
+                            class="block w-full rounded-lg border border-slate-200 py-2.5 px-3 text-sm focus:border-primary focus:ring-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            placeholder="11">
+                        <button type="button" onclick="applyPpnRate()"
+                            class="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                            Terapkan
+                        </button>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Isi tarif lalu klik Terapkan untuk hitung PPN per item.</p>
+                    @error('ppn_rate')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
         </div>
 
@@ -153,6 +178,21 @@
             const template = document.getElementById('item-row-template').innerHTML;
             const html = template.replaceAll('__INDEX__', itemIndex++);
             document.getElementById('item-rows').insertAdjacentHTML('beforeend', html);
+            updateGrandTotal();
+        }
+
+        function applyPpnRate() {
+            const rate = parseFloat(document.getElementById('ppn_rate')?.value || 0);
+            document.querySelectorAll('.item-row').forEach(function(row) {
+                const qty = parseFloat(row.querySelector('.item-qty')?.value || 0);
+                const price = parseFloat(row.querySelector('.item-price')?.value || 0);
+                const discount = parseFloat(row.querySelector('.item-discount')?.value || 0);
+                const base = Math.max(0, (qty * price) - discount);
+                const taxInput = row.querySelector('.item-tax');
+                if (taxInput) {
+                    taxInput.value = Math.round(base * rate) / 100;
+                }
+            });
             updateGrandTotal();
         }
 

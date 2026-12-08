@@ -12,11 +12,20 @@
         @enderror
     </div>
     <div>
-        <label for="identity_number" class="block text-sm font-medium text-slate-700 dark:text-slate-300">No. Identitas (KTP/NPWP)</label>
+        <label for="identity_number" class="block text-sm font-medium text-slate-700 dark:text-slate-300">No. Identitas (KTP/NIK)</label>
         <input type="text" name="identity_number" id="identity_number" value="{{ old('identity_number', $customer->identity_number ?? '') }}"
             class="mt-1 block w-full rounded-lg border border-slate-200 py-2.5 px-3 text-sm focus:border-primary focus:ring-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             placeholder="Nomor KTP untuk perseorangan">
         @error('identity_number')
+            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+    <div>
+        <label for="npwp" class="block text-sm font-medium text-slate-700 dark:text-slate-300">NPWP</label>
+        <input type="text" name="npwp" id="npwp" value="{{ old('npwp', $customer->npwp ?? '') }}"
+            class="mt-1 block w-full rounded-lg border border-slate-200 py-2.5 px-3 text-sm focus:border-primary focus:ring-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            placeholder="Nomor NPWP (opsional)">
+        @error('npwp')
             <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
         @enderror
     </div>

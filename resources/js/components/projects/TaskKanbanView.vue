@@ -4,6 +4,8 @@ import {
     priorityLabel,
     priorityBadgeClass,
     isTaskCompleted,
+    isTaskOverdue,
+    formatDueDate,
     isPreviewableImage,
     subtaskProgress,
 } from './utils';
@@ -85,6 +87,13 @@ defineEmits(['editTask', 'toggleExpand']);
                     <p v-if="task.description" class="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
                         {{ task.description }}
                     </p>
+
+                    <div v-if="task.due_date" class="mt-2">
+                        <span class="inline-flex rounded px-2 py-0.5 text-[10px] font-semibold"
+                            :class="isTaskOverdue(task) ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'">
+                            Due {{ formatDueDate(task.due_date) }}
+                        </span>
+                    </div>
 
                     <!-- Labels -->
                     <div v-if="task.labels && task.labels.length" class="mt-2 flex flex-wrap gap-1">
