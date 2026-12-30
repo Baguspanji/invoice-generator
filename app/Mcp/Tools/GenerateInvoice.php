@@ -13,7 +13,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 
-#[Description('Generate an invoice from a project billable tasks. Use unbilled-summary first to pick task IDs.')]
+#[Description('Generate an invoice from a project billable tasks. Use unbilled-summary first to pick task IDs. To create an invoice directly without a project/task, use create-invoice instead.')]
 class GenerateInvoice extends Tool
 {
     /**

@@ -73,6 +73,8 @@ test('mcp mendaftarkan daftar tool icesum', function () {
         'invoice-detail',
         'unbilled-summary',
         'generate-invoice',
+        'create-invoice',
+        'list-customers',
         'mark-invoice-paid',
         'cancel-invoice',
         'download-invoice-pdf',
@@ -259,6 +261,87 @@ test('mcp tool generate-invoice membuat invoice dari task', function () {
 
     expect(mcpData($response->json(), 'status'))->toBe('UNPAID');
     expect($task->fresh()->invoice_id)->not->toBeNull();
+});
+
+test('mcp tool list-customers mengembalikan id pelanggan', function () {
+    $customer = Customer::factory()->create(['name' => 'Pelanggan Langsung']);
+
+    $response = mcpPost(mcpCall('tools/call', [
+        'name' => 'list-customers',
+        'arguments' => ['search' => 'Langsung'],
+    ]));
+
+    $response->assertOk();
+
+    expect(mcpData($response->json(), 'customers'))->toHaveCount(1)
+        ->and(mcpData($response->json(), 'customers.0.id'))->toBe($customer->id)
+        ->and(mcpData($response->json(), 'customers.0.name'))->toBe('Pelanggan Langsung');
+});
+
+test('mcp tool create-invoice membuat invoice langsung tanpa project atau task', function () {
+    $customer = Customer::factory()->create();
+
+    $response = mcpPost(mcpCall('tools/call', [
+        'name' => 'create-invoice',
+        'arguments' => [
+            'customer_id' => $customer->id,
+            'invoice_date' => '2026-12-01',
+            'items' => [
+                ['item_name' => 'Jasa Konsultasi', 'category' => 'Jasa', 'quantity' => 2, 'unit_price' => 500000, 'discount_amount' => 100000, 'tax_amount' => 99000],
+                ['item_name' => 'Lisensi Bulanan', 'quantity' => 1, 'unit_price' => 250000],
+            ],
+        ],
+    ]));
+
+    $response->assertOk();
+
+    expect($response->json('result.isError'))->toBeFalse()
+        ->and(mcpData($response->json(), 'status'))->toBe('UNPAID')
+        ->and(mcpData($response->json(), 'customer_id'))->toBe($customer->id)
+        ->and(mcpData($response->json(), 'invoice_number'))->toMatch('/^INV\/2026\/12\/\d{4}$/')
+        ->and((float) mcpData($response->json(), 'subtotal'))->toBe(1250000.0)
+        ->and((float) mcpData($response->json(), 'discount_amount'))->toBe(100000.0)
+        ->and((float) mcpData($response->json(), 'tax_amount'))->toBe(99000.0)
+        ->and((float) mcpData($response->json(), 'total_amount'))->toBe(1249000.0)
+        ->and(mcpData($response->json(), 'due_date'))->toBe('2026-12-15')
+        ->and(collect(mcpData($response->json(), 'items'))->pluck('item_name')->all())
+        ->toContain('Jasa Konsultasi', 'Lisensi Bulanan');
+
+    $invoiceId = mcpData($response->json(), 'id');
+    expect(Invoice::find($invoiceId)?->items)->toHaveCount(2)
+        ->and(Invoice::find($invoiceId)->tasks)->toHaveCount(0);
+});
+
+test('mcp tool create-invoice menolak pelanggan yang tidak ada', function () {
+    $response = mcpPost(mcpCall('tools/call', [
+        'name' => 'create-invoice',
+        'arguments' => [
+            'customer_id' => 999999,
+            'items' => [['item_name' => 'X', 'quantity' => 1, 'unit_price' => 1000]],
+        ],
+    ]));
+
+    $response->assertOk();
+    expect($response->json('result.isError'))->toBeTrue();
+    expect(Invoice::count())->toBe(0);
+});
+
+test('mcp tool create-invoice menolak due_date sebelum invoice_date', function () {
+    $customer = Customer::factory()->create();
+
+    $response = mcpPost(mcpCall('tools/call', [
+        'name' => 'create-invoice',
+        'arguments' => [
+            'customer_id' => $customer->id,
+            'invoice_date' => '2026-12-10',
+            'due_date' => '2026-12-01',
+            'items' => [['item_name' => 'X', 'quantity' => 1, 'unit_price' => 1000]],
+        ],
+    ]));
+
+    $response->assertOk();
+    expect($response->json('result.isError'))->toBeTrue();
+    expect(Invoice::count())->toBe(0);
 });
 
 test('mcp tool mark-invoice-paid melunasi invoice unpaid', function () {
